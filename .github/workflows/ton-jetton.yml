@@ -1,0 +1,42 @@
+name: TON Jetton
+
+on:
+  pull_request:
+    paths:
+      - "ton/jetton-v2.1/**"
+      - ".github/workflows/ton-jetton.yml"
+  push:
+    branches: [main]
+    paths:
+      - "ton/jetton-v2.1/**"
+      - ".github/workflows/ton-jetton.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build-and-test:
+    name: Build and test TON Jetton
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: ton/jetton-v2.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Setup Acton
+        uses: ton-blockchain/setup-acton@2d38fd579e1bf8753a3e0cff9ad695612b98a676
+      - name: Show Acton version
+        run: acton --version
+      - name: Build contracts
+        run: acton build
+      - name: Check formatting
+        run: acton fmt --check
+      - name: Lint
+        run: acton check --output-format github
+      - name: Run Jetton tests
+        run: acton test tests

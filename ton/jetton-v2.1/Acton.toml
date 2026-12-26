@@ -1,0 +1,33 @@
+[package]
+name = "timeoe-ton-jetton"
+description = "TIMEŒ TON TEP-74 Jetton contracts"
+version = "0.1.0"
+license = "MIT"
+
+[toolchain]
+acton = "1.2.0"
+
+[contracts.JettonMinter]
+src = "contracts/JettonMinter.tolk"
+
+[[contracts.JettonMinter.depends]]
+name = "JettonWallet"
+kind = "embed_code"
+function = "jettonWalletCompiledCode"
+
+[contracts.JettonWallet]
+src = "contracts/JettonWallet.tolk"
+
+[build]
+output-fift = "build/fift"
+
+[scripts]
+test = "acton test tests"
+lint = "acton check --output-format github"
+format-check = "acton fmt --check"
+
+[import-mappings]
+gen = "gen"
+contracts = "contracts"
+tests = "tests"
+wrappers = "wrappers"
