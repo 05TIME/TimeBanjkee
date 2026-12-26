@@ -14,6 +14,9 @@ function App() {
   const [sessionId, setSessionId] = useState<string | null>(null)
   const [verifiedSessions, setVerifiedSessions] = useState(0)
   const [verifiedMinutes, setVerifiedMinutes] = useState(0)
+  const [focusPoints, setFocusPoints] = useState(0)
+  const [focusPointsToday, setFocusPointsToday] = useState(0)
+  const [pointsRule, setPointsRule] = useState('10 points per eligible verified session')
   const [serviceMessage, setServiceMessage] = useState('Connecting to TIMEŒ CHAMBER…')
   const [busy, setBusy] = useState(false)
   const handledCompletionCount = useRef(0)
@@ -27,6 +30,9 @@ function App() {
       const summary = await focusRequest('summary', initData)
       setVerifiedSessions(summary.verified_sessions ?? 0)
       setVerifiedMinutes(summary.verified_focus_minutes ?? 0)
+      setFocusPoints(summary.focus_points ?? 0)
+      setFocusPointsToday(summary.focus_points_today ?? 0)
+      setPointsRule(summary.focus_points_rule ?? '10 points per eligible verified session')
       setSessionId(summary.active_session?.id ?? null)
       setServiceMessage('Connected to TIMEŒ CHAMBER · verified session history')
     } catch (error) {
@@ -87,9 +93,16 @@ function App() {
     handledCompletionCount.current = timer.sessionsCompleted
     const completedId = sessionId
     void focusRequest('complete', initData, completedId)
-      .then(async () => {
+      .then(async (result) => {
         setSessionId(null)
-        setServiceMessage('25-minute session verified and recorded in TIMEŒ CHAMBER.')
+        if (typeof result.focus_points === 'number') setFocusPoints(result.focus_points)
+        setServiceMessage(
+          result.points_awarded === 10
+            ? 'Focus session verified · 10 points added to your ledger.'
+            : result.points_award_status === 'daily_limit_reached'
+              ? 'Session verified · today’s focus-points limit has been reached.'
+              : 'Focus session verified and recorded in TIMEŒ CHAMBER.',
+        )
         await refreshSummary()
       })
       .catch((error) => {
@@ -113,6 +126,26 @@ function App() {
           <div className="px-4">
             <Stats timeBanked={verifiedMinutes} streak={0} sessionsCompleted={verifiedSessions} />
           </div>
+
+          <section className="px-4">
+            <div className="rounded-xl border border-cyan-700/50 bg-gradient-to-br from-slate-800 to-slate-900 p-5 shadow-lg">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs uppercase tracking-widest text-cyan-300">TIMEŒ Focus Points</p>
+                  <p className="mt-2 text-4xl font-bold tabular-nums text-white">{focusPoints.toLocaleString()}</p>
+                  <p className="mt-1 text-xs text-slate-400">Total internal points</p>
+                </div>
+                <div className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-2 text-sm font-semibold text-cyan-200">
+                  +{focusPointsToday} today
+                </div>
+              </div>
+              <div className="mt-4 border-t border-slate-700 pt-3">
+                <p className="text-xs text-slate-300">{pointsRule}</p>
+                <p className="mt-1 text-xs text-slate-500">Points are off-chain accounting units. They are not TON, cash, transferable tokens, or a promise of conversion.</p>
+              </div>
+            </div>
+          </section>
+
           <section className="px-4 space-y-3">
             <div className="bg-slate-800/50 rounded-lg p-4 border border-slate-700">
               <h2 className="text-sm font-semibold text-slate-300 mb-2">TIMEŒ Focus Network</h2>
@@ -120,7 +153,7 @@ function App() {
               <p className="text-xs text-slate-400 mt-2">Verified focus sessions feed TIMEŒ CHAMBER as timestamped activity data for future temporal analysis.</p>
             </div>
             <div className="rounded-lg border border-amber-700/50 bg-amber-950/30 p-4 text-xs text-amber-200">
-              TIMEŒ token rewards and claims are not enabled. Verified focus records do not currently create token balances or financial entitlements.
+              TIMEŒ Jetton claims and on-chain transfers are not enabled. Your focus points remain in the internal ledger.
             </div>
           </section>
         </div>
