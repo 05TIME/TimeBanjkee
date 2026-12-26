@@ -1,36 +1,126 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Header } from './components/Header'
 import { Timer } from './components/Timer'
 import { Stats } from './components/Stats'
 import { TONConnect } from './components/TONConnect'
 import { useTelegram } from './hooks/useTelegram'
 import { useTimer } from './hooks/useTimer'
+import { focusRequest } from './lib/focusService'
 
 function App() {
-  const { user } = useTelegram()
+  const { webApp, user } = useTelegram()
   const timer = useTimer()
-  const timeBanked = timer.sessionsCompleted * 25
+  const initData = webApp?.initData ?? ''
+  const [sessionId, setSessionId] = useState<string | null>(null)
+  const [verifiedSessions, setVerifiedSessions] = useState(0)
+  const [verifiedMinutes, setVerifiedMinutes] = useState(0)
+  const [serviceMessage, setServiceMessage] = useState('Connecting to TIMEŒ CHAMBER…')
+  const [busy, setBusy] = useState(false)
+  const handledCompletionCount = useRef(0)
+
+  const refreshSummary = useCallback(async () => {
+    if (!initData) {
+      setServiceMessage('Open this Mini App from Telegram to verify focus sessions.')
+      return
+    }
+    try {
+      const summary = await focusRequest('summary', initData)
+      setVerifiedSessions(summary.verified_sessions ?? 0)
+      setVerifiedMinutes(summary.verified_focus_minutes ?? 0)
+      setSessionId(summary.active_session?.id ?? null)
+      setServiceMessage('Connected to TIMEŒ CHAMBER · verified session history')
+    } catch (error) {
+      setServiceMessage(error instanceof Error ? error.message : 'TIMEŒ CHAMBER is unavailable.')
+    }
+  }, [initData])
+
+  useEffect(() => {
+    void refreshSummary()
+  }, [refreshSummary])
+
+  const startFocus = async () => {
+    if (!initData || busy) return
+    setBusy(true)
+    try {
+      const response = await focusRequest(sessionId ? 'resume' : 'start', initData, sessionId ?? undefined)
+      setSessionId(response.session?.id ?? sessionId)
+      timer.startTimer()
+      setServiceMessage('Focus session active · time is verified by TIMEŒ CHAMBER')
+    } catch (error) {
+      setServiceMessage(error instanceof Error ? error.message : 'Could not start the verified session.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const pauseFocus = async () => {
+    if (!initData || !sessionId || busy) return
+    setBusy(true)
+    try {
+      await focusRequest('pause', initData, sessionId)
+      timer.pauseTimer()
+      setServiceMessage('Session paused · verified focus time preserved')
+    } catch (error) {
+      setServiceMessage(error instanceof Error ? error.message : 'Could not pause the verified session.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const resetFocus = async () => {
+    if (busy) return
+    setBusy(true)
+    try {
+      if (initData && sessionId) await focusRequest('cancel', initData, sessionId)
+      setSessionId(null)
+      timer.resetTimer()
+      setServiceMessage('Session cancelled. Start again when ready.')
+    } catch (error) {
+      setServiceMessage(error instanceof Error ? error.message : 'Could not cancel the verified session.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  useEffect(() => {
+    if (timer.sessionsCompleted <= handledCompletionCount.current || !sessionId || !initData) return
+    handledCompletionCount.current = timer.sessionsCompleted
+    const completedId = sessionId
+    void focusRequest('complete', initData, completedId)
+      .then(async () => {
+        setSessionId(null)
+        setServiceMessage('25-minute session verified and recorded in TIMEŒ CHAMBER.')
+        await refreshSummary()
+      })
+      .catch((error) => {
+        setServiceMessage(error instanceof Error ? error.message : 'Session verification is pending. Please retry.')
+      })
+  }, [timer.sessionsCompleted, sessionId, initData, refreshSummary])
+
+  const time = {
+    ...timer,
+    startTimer: startFocus,
+    pauseTimer: pauseFocus,
+    resetTimer: resetFocus,
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-gradient-to-b from-slate-950 to-slate-900 text-white">
       <Header username={user?.first_name} />
       <main className="flex-1 overflow-y-auto">
         <div className="space-y-6 pb-8">
-          <Timer {...timer} />
+          <Timer {...time} />
           <div className="px-4">
-            <Stats timeBanked={timeBanked} streak={0} sessionsCompleted={timer.sessionsCompleted} />
+            <Stats timeBanked={verifiedMinutes} streak={0} sessionsCompleted={verifiedSessions} />
           </div>
           <section className="px-4 space-y-3">
             <div className="bg-slate-800/50 rounded-lg p-4 border border-slate-700">
-              <h2 className="text-sm font-semibold text-slate-300 mb-2">How it works</h2>
-              <ul className="text-xs text-slate-400 space-y-1">
-                <li>• Complete a 25-minute focus session.</li>
-                <li>• Completed minutes are counted locally.</li>
-                <li>• Reward points and token claims are not enabled yet.</li>
-                <li>• Verified rewards require server-side checks and published rules.</li>
-              </ul>
+              <h2 className="text-sm font-semibold text-slate-300 mb-2">TIMEŒ Focus Network</h2>
+              <p className="text-xs text-slate-400">{serviceMessage}</p>
+              <p className="text-xs text-slate-400 mt-2">Verified focus sessions feed TIMEŒ CHAMBER as timestamped activity data for future temporal analysis.</p>
             </div>
             <div className="rounded-lg border border-amber-700/50 bg-amber-950/30 p-4 text-xs text-amber-200">
-              Preview mode: local timer sessions are not proof of eligibility for TIMEŒ tokens.
+              TIMEŒ token rewards and claims are not enabled. Verified focus records do not currently create token balances or financial entitlements.
             </div>
           </section>
         </div>
