@@ -1,20 +1,42 @@
 # TIMEŒ TimeBanjkee
 
-A Telegram Mini App prototype for focused work sessions, built with React, Vite, and TON Connect.
+**TIMEBanjkee is the Focus-to-Earn module of the TIMEŒ platform.** It connects Telegram focus sessions, TON wallet connectivity, and the shared TIMEŒ CHAMBER temporal data plane.
 
-## Current status
+## Integrated architecture
 
-- 25-minute local focus timer.
-- Local completed-session counter; it is not a verified reward record.
-- TON Connect UI integration is configured for the app domain.
-- Token issuance, reward claims, referrals, leaderboards, and on-chain transfers are not enabled.
-- No TIMEŒ token master contract or mainnet deployment is represented by this repository.
+- Product: React + Vite Telegram Mini App.
+- Wallet connection: TON Connect UI.
+- Shared data plane: Supabase TIMEŒ CHAMBER (`yauaylftivkrhtaiepnu`).
+- Verified activity API: `timeoe-focus` Edge Function.
+- Temporal analysis: TIMEŒ engine adapter in `05TIME/TIME--Project`.
 
-## Reward and security boundaries
+## Current functionality
 
-The browser timer is a productivity feature only. It must not be used as proof of reward eligibility. Before points or tokens are credited, a backend must validate Telegram WebApp initData, enforce session and daily limits, apply anti-abuse checks, and write an auditable server-side ledger. Client-side code must never be allowed to set token balances.
+- 25-minute focus timer with pause, resume and cancel.
+- Telegram signed initialization data is sent to the server unchanged.
+- The Edge Function verifies Telegram's HMAC signature and freshness.
+- Server timestamps accumulate focus duration; only sessions with at least 25 verified minutes are marked completed.
+- Verified activity is stored in TIMEŒ CHAMBER and can be aggregated by the TIMEŒ temporal engine.
+- TON wallet connection UI is available.
 
-Any future token allocation, maximum supply, emission schedule, conversion rate, vesting, claim rules, and liquidity plan require explicit approval and publication before users are promised rewards. The current tokenomics draft is in docs/TOKENOMICS-DRAFT.md and is not a launch commitment.
+## Configuration
+
+Set the following in the app hosting environment:
+
+```env
+VITE_SUPABASE_URL=https://yauaylftivkrhtaiepnu.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_TIMEOE_CHAMBER_PUBLISHABLE_KEY
+```
+
+Set `TELEGRAM_BOT_TOKEN` as a Supabase Edge Function secret for the TIMEŒ CHAMBER project. Never place it in the browser, Vite variables, GitHub, or chat.
+
+See [TIMEŒ integration details](docs/TIMEOE-INTEGRATION.md).
+
+## Reward and token status
+
+The backend currently verifies focus activity only. It does **not** issue focus points, token balances, claims, or on-chain transfers. The TIMEŒ token direction is TON / TEP-74, testnet first. Maximum supply and reward conversion/emission policy remain TBD. The allocation table in [the working tokenomics draft](docs/TOKENOMICS-DRAFT.md) is a planning model, not a launch commitment.
+
+Mainnet deployment, minting, liquidity funding, token sale, and real-money actions require separate explicit approval.
 
 ## Development
 
@@ -23,17 +45,3 @@ npm install
 npm run dev
 npm run build
 ```
-
-## TON Connect
-
-The provider uses the manifest at https://time-project-n8er.vercel.app/tonconnect-manifest.json. The manifest must be served over HTTPS from the production application domain. Update the URL in src/main.tsx if the production domain changes.
-
-## Roadmap
-
-1. Validate the frontend build and Telegram Mini App behavior.
-2. Implement server-side Telegram authentication and a reward ledger.
-3. Define reward policy and token supply only after user approval.
-4. Build and test a TEP-74-compatible Jetton contract on TON testnet.
-5. Conduct independent security review before considering mainnet.
-
-Mainnet deployment, minting, liquidity funding, token sales, and real-money actions are out of scope without separate explicit approval.
