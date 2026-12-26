@@ -1,5 +1,7 @@
 # TIMEŒ TimeBanjkee
 
+**Live app:** https://timebanjkee-focus.hatchable.site
+
 **TIMEBanjkee is the Focus-to-Earn module of the TIMEŒ platform.** It connects Telegram focus sessions, TON wallet connectivity, and the shared TIMEŒ CHAMBER temporal data plane.
 
 ## Integrated architecture
