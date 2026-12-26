@@ -1,44 +1,39 @@
-# TimeBanjkee
-Focus-to-Earn Telegram Mini App on TON | Bank time → Earn $TIME rewards | Tempus Omnia Revelat
-# TimeBanker Mini App ⏳
+# TIMEŒ TimeBanjkee
 
-The first **focus-to-earn** Telegram Mini App on TON Blockchain.  
-Complete 25-minute focus sessions, bank time units, build streaks, and earn future $TIME token rewards.  
-Part of the $TIMEŒ OMNIA ecosystem.
+A Telegram Mini App prototype for focused work sessions, built with React, Vite, and TON Connect.
 
-> **Tempus Omnia Revelat** – *Time Reveals All Things*
+## Current status
 
-## Features
-- **Focus Timer**: Pomodoro-style 25min sessions with countdown.
-- **Time Banking**: Earn units per session + streak bonuses.
-- **TON Wallet Connect**: Seamless integration for $TIME rewards.
-- **Referrals**: Share links for bonus rewards.
-- **Leaderboard & Airdrops**: Coming soon for top bankers.
+- 25-minute local focus timer.
+- Local completed-session counter; it is not a verified reward record.
+- TON Connect UI integration is configured for the app domain.
+- Token issuance, reward claims, referrals, leaderboards, and on-chain transfers are not enabled.
+- No TIMEŒ token master contract or mainnet deployment is represented by this repository.
 
-## Play Now
-Launch directly: [https://t.me/TIMEŒBot/app](https://t.me/TIMEŒBot/app)
+## Reward and security boundaries
 
-## Tech Stack
-- Frontend: React + Vite + Tailwind CSS
-- Telegram: @twa-dev/sdk
-- Blockchain: TON Connect (@tonconnect/ui-react)
-- Hosting: Vercel
+The browser timer is a productivity feature only. It must not be used as proof of reward eligibility. Before points or tokens are credited, a backend must validate Telegram WebApp initData, enforce session and daily limits, apply anti-abuse checks, and write an auditable server-side ledger. Client-side code must never be allowed to set token balances.
 
-## Quick Start (Developers)
-1. Clone repo: `git clone https://github.com/randyidaeho/TimeBanker-MiniApp`
-2. Install: `npm install`
-3. Run: `npm run dev`
-4. Deploy to Vercel → Link to your Telegram bot.
+Any future token allocation, maximum supply, emission schedule, conversion rate, vesting, claim rules, and liquidity plan require explicit approval and publication before users are promised rewards. The current tokenomics draft is in docs/TOKENOMICS-DRAFT.md and is not a launch commitment.
+
+## Development
+
+```bash
+npm install
+npm run dev
+npm run build
+```
+
+## TON Connect
+
+The provider uses the manifest at https://time-project-n8er.vercel.app/tonconnect-manifest.json. The manifest must be served over HTTPS from the production application domain. Update the URL in src/main.tsx if the production domain changes.
 
 ## Roadmap
-- Q1 2026: Airdrop integration + leaderboards
-- Q2 2026: AI task optimizer + metaverse preview
 
-## Contribute
-Fork, PR, or join discussions! Let's make time valuable in Web3.
+1. Validate the frontend build and Telegram Mini App behavior.
+2. Implement server-side Telegram authentication and a reward ledger.
+3. Define reward policy and token supply only after user approval.
+4. Build and test a TEP-74-compatible Jetton contract on TON testnet.
+5. Conduct independent security review before considering mainnet.
 
-## Contact
-- X: [@RandyIdaeho](https://x.com/RandyIdaeho)
-- Email: timeoso@outlook.com
-
-2026: Time is your greatest asset 🚀
+Mainnet deployment, minting, liquidity funding, token sales, and real-money actions are out of scope without separate explicit approval.
