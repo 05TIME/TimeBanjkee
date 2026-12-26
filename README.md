@@ -1,44 +1,47 @@
-# TimeBanjkee
-Focus-to-Earn Telegram Mini App on TON | Bank time → Earn $TIME rewards | Tempus Omnia Revelat
-# TimeBanker Mini App ⏳
+# TIMEŒ TimeBanjkee
 
-The first **focus-to-earn** Telegram Mini App on TON Blockchain.  
-Complete 25-minute focus sessions, bank time units, build streaks, and earn future $TIME token rewards.  
-Part of the $TIMEŒ OMNIA ecosystem.
+**TIMEBanjkee is the Focus-to-Earn module of the TIMEŒ platform.** It connects Telegram focus sessions, TON wallet connectivity, and the shared TIMEŒ CHAMBER temporal data plane.
 
-> **Tempus Omnia Revelat** – *Time Reveals All Things*
+## Integrated architecture
 
-## Features
-- **Focus Timer**: Pomodoro-style 25min sessions with countdown.
-- **Time Banking**: Earn units per session + streak bonuses.
-- **TON Wallet Connect**: Seamless integration for $TIME rewards.
-- **Referrals**: Share links for bonus rewards.
-- **Leaderboard & Airdrops**: Coming soon for top bankers.
+- Product: React + Vite Telegram Mini App.
+- Wallet connection: TON Connect UI.
+- Shared data plane: Supabase TIMEŒ CHAMBER (`yauaylftivkrhtaiepnu`).
+- Verified activity API: `timeoe-focus` Edge Function.
+- Temporal analysis: TIMEŒ engine adapter in `05TIME/TIME--Project`.
 
-## Play Now
-Launch directly: [https://t.me/TIMEŒBot/app](https://t.me/TIMEŒBot/app)
+## Current functionality
 
-## Tech Stack
-- Frontend: React + Vite + Tailwind CSS
-- Telegram: @twa-dev/sdk
-- Blockchain: TON Connect (@tonconnect/ui-react)
-- Hosting: Vercel
+- 25-minute focus timer with pause, resume and cancel.
+- Telegram signed initialization data is sent to the server unchanged.
+- The Edge Function verifies Telegram's HMAC signature and freshness.
+- Server timestamps accumulate focus duration; only sessions with at least 25 verified minutes are marked completed.
+- Verified activity is stored in TIMEŒ CHAMBER and can be aggregated by the TIMEŒ temporal engine.
+- TON wallet connection UI is available.
 
-## Quick Start (Developers)
-1. Clone repo: `git clone https://github.com/randyidaeho/TimeBanker-MiniApp`
-2. Install: `npm install`
-3. Run: `npm run dev`
-4. Deploy to Vercel → Link to your Telegram bot.
+## Configuration
 
-## Roadmap
-- Q1 2026: Airdrop integration + leaderboards
-- Q2 2026: AI task optimizer + metaverse preview
+Set the following in the app hosting environment:
 
-## Contribute
-Fork, PR, or join discussions! Let's make time valuable in Web3.
+```env
+VITE_SUPABASE_URL=https://yauaylftivkrhtaiepnu.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_TIMEOE_CHAMBER_PUBLISHABLE_KEY
+```
 
-## Contact
-- X: [@RandyIdaeho](https://x.com/RandyIdaeho)
-- Email: timeoso@outlook.com
+Set `TELEGRAM_BOT_TOKEN` as a Supabase Edge Function secret for the TIMEŒ CHAMBER project. Never place it in the browser, Vite variables, GitHub, or chat.
 
-2026: Time is your greatest asset 🚀
+See [TIMEŒ integration details](docs/TIMEOE-INTEGRATION.md).
+
+## Reward and token status
+
+The backend currently verifies focus activity only. It does **not** issue focus points, token balances, claims, or on-chain transfers. The TIMEŒ token direction is TON / TEP-74, testnet first. Maximum supply and reward conversion/emission policy remain TBD. The allocation table in [the working tokenomics draft](docs/TOKENOMICS-DRAFT.md) is a planning model, not a launch commitment.
+
+Mainnet deployment, minting, liquidity funding, token sale, and real-money actions require separate explicit approval.
+
+## Development
+
+```bash
+npm install
+npm run dev
+npm run build
+```
