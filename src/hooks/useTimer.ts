@@ -10,17 +10,18 @@ export const useTimer = () => {
   useEffect(() => {
     if (!isRunning) return
     const interval = setInterval(() => {
-      setTimeLeft((current) => {
-        if (current <= 1) {
-          setIsRunning(false)
-          setSessionsCompleted((count) => count + 1)
-          return FOCUS_DURATION_SECONDS
-        }
-        return current - 1
-      })
+      setTimeLeft((current) => Math.max(0, current - 1))
     }, 1000)
     return () => clearInterval(interval)
   }, [isRunning])
+
+  useEffect(() => {
+    if (isRunning && timeLeft === 0) {
+      setIsRunning(false)
+      setSessionsCompleted((count) => count + 1)
+      setTimeLeft(FOCUS_DURATION_SECONDS)
+    }
+  }, [isRunning, timeLeft])
 
   const startTimer = useCallback(() => setIsRunning(true), [])
   const pauseTimer = useCallback(() => setIsRunning(false), [])
