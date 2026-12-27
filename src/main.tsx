@@ -6,7 +6,7 @@ import './index.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <TonConnectUIProvider manifestUrl="https://time-project-n8er.vercel.app/tonconnect-manifest.json">
+    <TonConnectUIProvider manifestUrl="https://timebanjkee-focus.hatchable.site/tonconnect-manifest.json">
       <App />
     </TonConnectUIProvider>
   </React.StrictMode>,
